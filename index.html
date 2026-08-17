@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#635bff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>یار آموزگار — نسخه کامل</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#202433;font-family:Tahoma,Arial,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{max-width:900px;margin:auto;padding-bottom:82px}
+header{background:linear-gradient(135deg,#635bff,#8d7cff);color:white;padding:20px 16px 18px;border-radius:0 0 26px 26px;position:sticky;top:0;z-index:10;box-shadow:0 5px 20px #0002}
+header h1{margin:0;font-size:22px}header p{margin:5px 0 0;opacity:.9;font-size:12px}
+main{padding:14px}.card{background:white;border-radius:18px;padding:15px;margin-bottom:12px;box-shadow:0 4px 18px #1b1f3a0c}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:14px;border-radius:16px;background:white;box-shadow:0 4px 18px #1b1f3a0c}.stat b{font-size:24px;display:block;margin-top:6px}.muted{color:#777;font-size:12px}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.menu button{background:white;border-radius:17px;padding:16px 8px;box-shadow:0 4px 18px #1b1f3a0b}.ico{font-size:25px;display:block;margin-bottom:6px}
+h2{font-size:18px;margin:3px 0 12px}h3{font-size:15px;margin:4px 0 10px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.actions{display:flex;gap:7px;flex-wrap:wrap}
+.btn{background:#635bff;color:white;padding:10px 14px;border-radius:11px}.btn.secondary{background:#edf0f5;color:#333}.btn.success{background:#26a269}.btn.warn{background:#e6a817}.btn.danger{background:#df4f4f}.btn.small{padding:7px 9px;font-size:12px}
+input,select,textarea{width:100%;border:1px solid #dfe2ea;background:#fff;border-radius:11px;padding:10px;margin-top:5px;outline:none}textarea{min-height:75px;resize:vertical}
+label{font-size:12px;color:#555;display:block;margin-bottom:9px}.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}
+.student{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border:1px solid #eee;border-radius:14px;padding:12px}.list{display:flex;flex-direction:column;gap:8px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#ebe9ff;color:#5149d7;display:grid;place-items:center;font-weight:bold;flex:none}
+.studentmain{display:flex;align-items:center;gap:10px;min-width:0}.studentmain>div:last-child{min-width:0}.ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px}.good{background:#ddf7e8;color:#19733b}.warnbg{background:#fff0ca;color:#866100}.badbg{background:#ffe0e0;color:#a02e2e}.blue{background:#e2edff;color:#2858a6}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px}.tabs button{white-space:nowrap;background:#eee;padding:8px 11px;border-radius:20px}.tabs .on{background:#635bff;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 7px;border-bottom:1px solid #eee;text-align:right;vertical-align:top}
+.empty{text-align:center;color:#888;padding:22px}.progress{height:9px;background:#ececf2;border-radius:10px;overflow:hidden}.progress i{display:block;height:100%;background:#635bff;border-radius:10px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e6e7ec;display:flex;justify-content:center;z-index:20}.bottom button{background:none;color:#666;padding:9px 16px;font-size:11px}.bottom .active{color:#635bff;font-weight:bold}
+hr{border:0;border-top:1px solid #eee;margin:14px 0}.dangerText{color:#c33}
+@media(max-width:560px){.menu{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr 1fr}.form{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));}</script></head>
+<body>
+<div class="app">
+<header><h1>🌷 یار آموزگار</h1><p>دفتر دیجیتال کامل مدیریت و ارزیابی دانش‌آموزان</p></header>
+<main id="main"></main>
+</div>
+<div class="bottom">
+<button onclick="home()">🏠<br>خانه</button>
+<button onclick="students()">👩‍🎓<br>دانش‌آموزان</button>
+<button onclick="attendance()">📅<br>حضور</button>
+<button onclick="reports()">📊<br>گزارش</button>
+<button onclick="settings()">⚙️<br>بیشتر</button>
+</div>
+<script>
+const KEY="yar-amoozgar-complete-v2";
+const blank={students:[],scores:[],tasks:[],behaviors:[],attendance:[],notes:[],settings:{teacher:"مینا وحدان فر",className:"پایه ششم ابتدایی",school:""}};
+let db=load();
+function load(){try{return Object.assign({},blank,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return JSON.parse(JSON.stringify(blank))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function $id(x){return document.getElementById(x)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function today(){return new Date().toLocaleDateString("fa-IR")}
+function go(x){$id("main").innerHTML=x;scrollTo(0,0)}
+function initials(n){return (n||"دانش‌آموز").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("")}
+function studentOptions(sel=""){return db.students.map(s=>`<option value="${s.id}" ${s.id===sel?"selected":""}>${esc(s.name)}</option>`).join("")}
+function home(){
+ let n=db.students.length,sc=db.scores.length,tk=db.tasks.length,be=db.behaviors.length,ab=db.attendance.filter(x=>x.status==="غیبت").length;
+ let recent=db.students.slice(-5).reverse().map(s=>`<div class="student"><div class="studentmain"><div class="avatar">${esc(initials(s.name))}</div><div><b>${esc(s.name)}</b><div class="muted">${esc(s.grade||db.settings.className)}</div></div></div><button class="btn small" onclick="profile('${s.id}')">پرونده</button></div>`).join("");
+ go(`<div class="grid">
+ <div class="stat">👩‍🎓<div class="muted">دانش‌آموزان</div><b>${n}</b></div>
+ <div class="stat">📝<div class="muted">نمرات ثبت‌شده</div><b>${sc}</b></div>
+ <div class="stat">📚<div class="muted">تکالیف</div><b>${tk}</b></div>
+ <div class="stat">⭐<div class="muted">گزارش‌های رفتاری</div><b>${be}</b></div></div>
+ <div class="card"><h2>دسترسی سریع</h2><div class="menu">
+ <button onclick="addStudent()"><span class="ico">➕</span>دانش‌آموز جدید</button>
+ <button onclick="quickScore()"><span class="ico">📝</span>ثبت نمره</button>
+ <button onclick="quickTask()"><span class="ico">📚</span>ثبت تکلیف</button>
+ <button onclick="quickBehavior()"><span class="ico">⭐</span>ثبت رفتار</button>
+ <button onclick="attendance()"><span class="ico">📅</span>حضور و غیاب</button>
+ <button onclick="reports()"><span class="ico">📊</span>گزارش‌ها</button>
+ </div></div>
+ <div class="card"><div class="row"><h2>آخرین دانش‌آموزان</h2><button class="btn secondary small" onclick="students()">مشاهده همه</button></div>${recent||'<div class="empty">هنوز دانش‌آموزی ثبت نشده است.</div>'}</div>
+ <div class="card"><h3>👩‍🏫 آموزگار</h3><b>${esc(db.settings.teacher)}</b><div class="muted">${esc(db.settings.className)} ${db.settings.school?" — "+esc(db.settings.school):""}</div></div>`);
+}
+function students(){
+ let list=db.students.map(s=>studentCard(s)).join("");
+ go(`<div class="row"><h2>👩‍🎓 فهرست دانش‌آموزان</h2><button class="btn" onclick="addStudent()">➕ افزودن</button></div>
+ <div class="card"><input id="search" placeholder="جست‌وجوی نام، کد یا توضیح..." oninput="filterStudents(this.value)"></div>
+ <div id="studentList" class="list">${list||'<div class="card empty">هنوز دانش‌آموزی ثبت نشده است.</div>'}</div>`);
+}
+function studentCard(s){return `<div class="student"><div class="studentmain"><div class="avatar">${esc(initials(s.name))}</div><div><b>${esc(s.name)}</b><div class="muted ellipsis">${esc(s.code||"بدون کد")} ${s.phone?" • "+esc(s.phone):""}</div></div></div><button class="btn small" onclick="profile('${s.id}')">پرونده</button></div>`}
+function filterStudents(q){let a=db.students.filter(s=>(s.name+" "+s.code+" "+s.note).includes(q));$id("studentList").innerHTML=a.map(studentCard).join("")||'<div class="card empty">موردی پیدا نشد.</div>'}
+function addStudent(){
+ go(`<button class="btn secondary" onclick="students()">← بازگشت</button><div class="card"><h2>➕ پرونده دانش‌آموز جدید</h2>
+ <div class="form"><label>نام و نام خانوادگی*<input id="name"></label><label>کد/شماره دانش‌آموز<input id="code"></label>
+ <label>شماره تماس ولی<input id="phone" inputmode="tel"></label><label>تاریخ تولد (اختیاری)<input id="birth"></label>
+ <label class="full">یادداشت اولیه<textarea id="note" placeholder="نکات مهم اولیه..."></textarea></label></div>
+ <button class="btn" onclick="saveStudent()">ذخیره پرونده</button></div>`);
+}
+function saveStudent(){let name=$id("name").value.trim();if(!name)return alert("نام دانش‌آموز را وارد کنید.");let s={id:Date.now().toString(),name,code:$id("code").value.trim(),phone:$id("phone").value.trim(),birth:$id("birth").value.trim(),note:$id("note").value.trim(),created:today()};db.students.push(s);save();profile(s.id)}
+function profile(id,tab="overview"){
+ let s=db.students.find(x=>x.id===id);if(!s)return students();
+ let sc=db.scores.filter(x=>x.studentId===id),tk=db.tasks.filter(x=>x.studentId===id),be=db.behaviors.filter(x=>x.studentId===id),at=db.attendance.filter(x=>x.studentId===id),no=db.notes.filter(x=>x.studentId===id);
+ let avg=sc.length?(sc.reduce((a,x)=>a+Number(x.score)/Number(x.max||20)*20,0)/sc.length).toFixed(1):"-";
+ let complete=tk.length?Math.round(tk.filter(x=>x.status==="کامل").length/tk.length*100):0;
+ let absent=at.filter(x=>x.status==="غیبت").length, late=at.filter(x=>x.status==="تاخیر").length;
+ let content="";
+ if(tab==="overview") content=`<div class="grid3"><div class="stat">📈<div class="muted">میانگین</div><b>${avg}</b></div><div class="stat">📚<div class="muted">انجام تکلیف</div><b>${complete}%</b></div><div class="stat">📅<div class="muted">غیبت / تاخیر</div><b>${absent}/${late}</b></div></div>
+ <div class="card"><h3>خلاصه وضعیت</h3><div class="muted">پیشرفت تکالیف</div><div class="progress" style="margin:7px 0 12px"><i style="width:${complete}%"></i></div><p>${esc(s.note||"یادداشت خاصی ثبت نشده است.")}</p></div>
+ <div class="card"><h3>آخرین فعالیت‌ها</h3>${recentFor(id)}</div>`;
+ if(tab==="scores") content=`<div class="card"><div class="row"><h3>📝 نمرات</h3><button class="btn small" onclick="scoreFor('${id}')">+ ثبت</button></div>${scoreTable(sc)}</div>`;
+ if(tab==="tasks") content=`<div class="card"><div class="row"><h3>📚 تکالیف</h3><button class="btn small" onclick="taskFor('${id}')">+ ثبت</button></div>${taskTable(tk)}</div>`;
+ if(tab==="behavior") content=`<div class="card"><div class="row"><h3>⭐ رفتار و فعالیت</h3><button class="btn small" onclick="behaviorFor('${id}')">+ ثبت</button></div>${behaviorTable(be)}</div>`;
+ if(tab==="attendance") content=`<div class="card"><div class="row"><h3>📅 حضور و غیاب</h3><button class="btn small" onclick="attendanceFor('${id}')">+ ثبت</button></div>${attendanceTable(at)}</div>`;
+ if(tab==="notes") content=`<div class="card"><div class="row"><h3>🗒️ یادداشت‌های آموزگار</h3><button class="btn small" onclick="noteFor('${id}')">+ ثبت</button></div>${noteTable(no)}</div>`;
+ go(`<div class="row"><button class="btn secondary" onclick="students()">← فهرست</button><div class="actions"><button class="btn danger small" onclick="deleteStudent('${id}')">حذف پرونده</button></div></div>
+ <div class="card"><div class="studentmain"><div class="avatar">${esc(initials(s.name))}</div><div><h2>${esc(s.name)}</h2><div class="muted">${esc(s.code||"بدون کد")} ${s.phone?" • "+esc(s.phone):""}</div></div></div></div>
+ <div class="tabs">
+ ${["overview","scores","tasks","behavior","attendance","notes"].map((x,i)=>`<button class="${tab===x?"on":""}" onclick="profile('${id}','${x}')">${["خلاصه","نمرات","تکالیف","رفتار","حضور","یادداشت"][i]}</button>`).join("")}
+ </div>${content}`);
+}
+function recentFor(id){
+ let arr=[...db.scores.filter(x=>x.studentId===id).map(x=>({d:x.date,t:"نمره "+x.subject,v:x.score+"/"+x.max})),...db.tasks.filter(x=>x.studentId===id).map(x=>({d:x.date,t:"تکلیف "+x.title,v:x.status})),...db.behaviors.filter(x=>x.studentId===id).map(x=>({d:x.date,t:"رفتار",v:x.behavior}))];
+ return arr.slice(-6).reverse().map(x=>`<p><span class="muted">${esc(x.d)}</span> — <b>${esc(x.t)}</b> — ${esc(x.v)}</p>`).join("")||'<div class="empty">فعالیتی ثبت نشده.</div>'
+}
+function scoreTable(a){return a.length?`<div style="overflow:auto"><table><tr><th>تاریخ</th><th>درس</th><th>نمره</th><th>توضیح</th></tr>${a.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.subject)}</td><td><b>${esc(x.score)}</b>/${esc(x.max)}</td><td>${esc(x.note||"")}</td></tr>`).join("")}</table></div>`:'<div class="empty">نمره‌ای ثبت نشده.</div>'}
+function taskTable(a){return a.length?`<table><tr><th>تاریخ</th><th>تکلیف</th><th>وضعیت</th></tr>${a.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.title)}</td><td><span class="badge ${x.status==="کامل"?"good":x.status==="انجام نشده"?"badbg":"warnbg"}">${esc(x.status)}</span></td></tr>`).join("")}</table>`:'<div class="empty">تکلیفی ثبت نشده.</div>'}
+function behaviorTable(a){return a.length?`<table><tr><th>تاریخ</th><th>ارزیابی</th><th>یادداشت</th></tr>${a.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.behavior)}</td><td>${esc(x.note||"")}</td></tr>`).join("")}</table>`:'<div class="empty">گزارشی ثبت نشده.</div>'}
+function attendanceTable(a){return a.length?`<table><tr><th>تاریخ</th><th>وضعیت</th><th>توضیح</th></tr>${a.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.status)}</td><td>${esc(x.note||"")}</td></tr>`).join("")}</table>`:'<div class="empty">سابقه‌ای ثبت نشده.</div>'}
+function noteTable(a){return a.length?`<table><tr><th>تاریخ</th><th>یادداشت</th></tr>${a.slice().reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.text)}</td></tr>`).join("")}</table>`:'<div class="empty">یادداشتی ثبت نشده.</div>'}
+function deleteStudent(id){if(confirm("کل پرونده و سوابق این دانش‌آموز حذف شود؟")){for(let k of ["students","scores","tasks","behaviors","attendance","notes"])db[k]=db[k].filter(x=>x.id!==id&&x.studentId!==id);save();students()}}
+function scoreFor(id){go(`<button class="btn secondary" onclick="profile('${id}','scores')">← بازگشت</button><div class="card"><h2>📝 ثبت نمره</h2><div class="form"><label>دانش‌آموز<select id="sid">${studentOptions(id)}</select></label><label>درس<input id="subject" placeholder="ریاضی"></label><label>نمره<input id="score" type="number" step=".25"></label><label>از<input id="max" type="number" value="20"></label><label>تاریخ<input id="date" value="${today()}"></label><label class="full">توضیح<textarea id="note"></textarea></label></div><button class="btn" onclick="saveScore()">ذخیره</button></div>`)}
+function saveScore(){let sid=$id("sid").value,subject=$id("subject").value.trim(),score=$id("score").value,max=$id("max").value;if(!subject||score==="")return alert("درس و نمره را وارد کنید.");db.scores.push({id:Date.now().toString(),studentId:sid,subject,score,max,date:$id("date").value,note:$id("note").value.trim()});save();profile(sid,"scores")}
+function taskFor(id){go(`<button class="btn secondary" onclick="profile('${id}','tasks')">← بازگشت</button><div class="card"><h2>📚 ثبت تکلیف</h2><label>دانش‌آموز<select id="sid">${studentOptions(id)}</select></label><label>عنوان تکلیف<input id="title" placeholder="مثلاً تمرین صفحه ۲۵"></label><div class="form"><label>وضعیت<select id="status"><option>کامل</option><option>ناقص</option><option>انجام نشده</option></select></label><label>تاریخ<input id="date" value="${today()}"></label></div><label>توضیح<textarea id="note"></textarea></label><button class="btn" onclick="saveTask()">ذخیره</button></div>`)}
+function saveTask(){let sid=$id("sid").value,title=$id("title").value.trim();if(!title)return alert("عنوان تکلیف را وارد کنید.");db.tasks.push({id:Date.now().toString(),studentId:sid,title,status:$id("status").value,date:$id("date").value,note:$id("note").value.trim()});save();profile(sid,"tasks")}
+function behaviorFor(id){go(`<button class="btn secondary" onclick="profile('${id}','behavior')">← بازگشت</button><div class="card"><h2>⭐ ثبت رفتار و فعالیت</h2><label>دانش‌آموز<select id="sid">${studentOptions(id)}</select></label><label>ارزیابی<select id="behavior"><option>عالی</option><option>بسیار خوب</option><option>خوب</option><option>نیازمند توجه</option><option>نیازمند پیگیری</option></select></label><label>نوع فعالیت<select id="type"><option>رفتار</option><option>مشارکت کلاسی</option><option>کارگروهی</option><option>مسئولیت‌پذیری</option><option>نظم</option><option>پیشرفت فردی</option></select></label><label>تاریخ<input id="date" value="${today()}"></label><label>یادداشت<textarea id="note" placeholder="مثلاً مشارکت فعال در فعالیت گروهی"></textarea></label><button class="btn" onclick="saveBehavior()">ذخیره</button></div>`)}
+function saveBehavior(){let sid=$id("sid").value;db.behaviors.push({id:Date.now().toString(),studentId:sid,behavior:$id("behavior").value,type:$id("type").value,date:$id("date").value,note:$id("note").value.trim()});save();profile(sid,"behavior")}
+function noteFor(id){go(`<button class="btn secondary" onclick="profile('${id}','notes')">← بازگشت</button><div class="card"><h2>🗒️ یادداشت آموزگار</h2><label>تاریخ<input id="date" value="${today()}"></label><label>متن یادداشت<textarea id="text" placeholder="نکات مهم درباره روند آموزشی، علایق، نقاط قوت یا موارد نیازمند پیگیری..."></textarea></label><button class="btn" onclick="saveNote('${id}')">ذخیره</button></div>`)}
+function saveNote(id){let t=$id("text").value.trim();if(!t)return alert("متن یادداشت را وارد کنید.");db.notes.push({id:Date.now().toString(),studentId:id,date:$id("date").value,text:t});save();profile(id,"notes")}
+function attendance(){if(!db.students.length)return alert("ابتدا دانش‌آموز اضافه کنید.");let d=today();go(`<div class="row"><h2>📅 حضور و غیاب</h2><button class="btn secondary" onclick="home()">خانه</button></div><div class="card"><label>تاریخ<input id="attDate" value="${d}"></label><div id="attList" class="list">${db.students.map(s=>{let old=db.attendance.find(x=>x.studentId===s.id&&x.date===d);return `<div class="student"><b>${esc(s.name)}</b><select data-id="${s.id}"><option ${!old||old.status==="حاضر"?"selected":""}>حاضر</option><option ${old?.status==="غیبت"?"selected":""}>غیبت</option><option ${old?.status==="تاخیر"?"selected":""}>تاخیر</option><option ${old?.status==="موجه"?"selected":""}>موجه</option></select></div>`}).join("")}</div><button class="btn" style="margin-top:12px" onclick="saveAttendance()">ذخیره حضور امروز</button></div>`)}
+function saveAttendance(){let d=$id("attDate").value;document.querySelectorAll("#attList select").forEach(sel=>{db.attendance=db.attendance.filter(x=>!(x.studentId===sel.dataset.id&&x.date===d));db.attendance.push({id:Date.now()+Math.random().toString(),studentId:sel.dataset.id,date:d,status:sel.value,note:""})});save();alert("حضور و غیاب ذخیره شد.");home()}
+function attendanceFor(id){go(`<button class="btn secondary" onclick="profile('${id}','attendance')">← بازگشت</button><div class="card"><h2>📅 ثبت حضور</h2><label>دانش‌آموز<select id="sid">${studentOptions(id)}</select></label><label>تاریخ<input id="date" value="${today()}"></label><label>وضعیت<select id="status"><option>حاضر</option><option>غیبت</option><option>تاخیر</option><option>موجه</option></select></label><label>توضیح<textarea id="note"></textarea></label><button class="btn" onclick="saveOneAttendance()">ذخیره</button></div>`)}
+function saveOneAttendance(){let sid=$id("sid").value,d=$id("date").value;db.attendance=db.attendance.filter(x=>!(x.studentId===sid&&x.date===d));db.attendance.push({id:Date.now().toString(),studentId:sid,date:d,status:$id("status").value,note:$id("note").value.trim()});save();profile(sid,"attendance")}
+function quickScore(){if(!db.students.length)return alert("ابتدا دانش‌آموز اضافه کنید.");scoreFor(db.students[0].id)}
+function quickTask(){if(!db.students.length)return alert("ابتدا دانش‌آموز اضافه کنید.");taskFor(db.students[0].id)}
+function quickBehavior(){if(!db.students.length)return alert("ابتدا دانش‌آموز اضافه کنید.");behaviorFor(db.students[0].id)}
+function reports(){
+ let rows=db.students.map(s=>{let a=db.scores.filter(x=>x.studentId===s.id),avg=a.length?(a.reduce((t,x)=>t+Number(x.score)/Number(x.max||20)*20,0)/a.length).toFixed(1):"-";let t=db.tasks.filter(x=>x.studentId===s.id),done=t.filter(x=>x.status==="کامل").length;let att=db.attendance.filter(x=>x.studentId===s.id),abs=att.filter(x=>x.status==="غیبت").length;return `<tr><td><b>${esc(s.name)}</b></td><td>${avg}</td><td>${t.length?Math.round(done/t.length*100):"-"}%</td><td>${abs}</td><td><button class="btn small" onclick="profile('${s.id}')">پرونده</button></td></tr>`}).join("");
+ let classAvg=db.scores.length?(db.scores.reduce((t,x)=>t+Number(x.score)/Number(x.max||20)*20,0)/db.scores.length).toFixed(1):"-";
+ go(`<div class="grid3"><div class="stat">📈<div class="muted">میانگین کلاس</div><b>${classAvg}</b></div><div class="stat">👩‍🎓<div class="muted">تعداد</div><b>${db.students.length}</b></div><div class="stat">📅<div class="muted">غیبت ثبت‌شده</div><b>${db.attendance.filter(x=>x.status==="غیبت").length}</b></div></div>
+ <div class="card"><h2>📊 گزارش عملکرد کلاس</h2><div style="overflow:auto"><table><tr><th>دانش‌آموز</th><th>میانگین</th><th>تکالیف کامل</th><th>غیبت</th><th></th></tr>${rows||'<tr><td colspan="5">داده‌ای ثبت نشده.</td></tr>'}</table></div></div>
+ <div class="card"><h3>🔎 دانش‌آموزان نیازمند توجه</h3>${attentionList()}</div>`);
+}
+function attentionList(){let a=db.students.filter(s=>{let sc=db.scores.filter(x=>x.studentId===s.id);let avg=sc.length?sc.reduce((t,x)=>t+Number(x.score)/Number(x.max||20)*20,0)/sc.length:20;let tk=db.tasks.filter(x=>x.studentId===s.id),bad=tk.filter(x=>x.status!=="کامل").length;let ab=db.attendance.filter(x=>x.studentId===s.id&&x.status==="غیبت").length;return avg<12||bad>=3||ab>=3});return a.map(s=>`<p>⚠️ <b>${esc(s.name)}</b> — <button class="btn small" onclick="profile('${s.id}')">مشاهده پرونده</button></p>`).join("")||'<div class="empty">موردی بر اساس معیارهای فعلی پیدا نشد.</div>'}
+function settings(){
+ go(`<div class="card"><h2>⚙️ تنظیمات</h2><label>نام آموزگار<input id="teacher" value="${esc(db.settings.teacher)}"></label><label>نام کلاس / پایه<input id="className" value="${esc(db.settings.className)}"></label><label>نام مدرسه<input id="school" value="${esc(db.settings.school)}"></label><button class="btn" onclick="saveSettings()">ذخیره تنظیمات</button></div>
+ <div class="card"><h2>💾 پشتیبان‌گیری</h2><p class="muted">برای امنیت اطلاعات، مرتباً فایل پشتیبان بگیرید.</p><div class="actions"><button class="btn" onclick="downloadBackup()">⬇️ دریافت پشتیبان</button><label class="btn secondary">⬆️ بازیابی<input id="restore" type="file" accept=".json" onchange="restoreBackup(this)" style="display:none"></label></div></div>
+ <div class="card"><h2>🧹 مدیریت اطلاعات</h2><button class="btn danger" onclick="clearAll()">حذف تمام اطلاعات برنامه</button></div>`);
+}
+function saveSettings(){db.settings.teacher=$id("teacher").value.trim();db.settings.className=$id("className").value.trim();db.settings.school=$id("school").value.trim();save();alert("تنظیمات ذخیره شد.");home()}
+function downloadBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="yar-amoozgar-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function restoreBackup(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.students)throw 0;if(confirm("اطلاعات فعلی با فایل پشتیبان جایگزین شود؟")){db=Object.assign({},blank,x);save();home()}}catch(e){alert("فایل پشتیبان معتبر نیست.")}};r.readAsText(f)}
+function clearAll(){if(confirm("همه اطلاعات دانش‌آموزان، نمرات، تکالیف و گزارش‌ها حذف شود؟ این کار قابل بازگشت نیست.")){db=JSON.parse(JSON.stringify(blank));save();home()}}
+home();
+</script>
+</body>
+</html>
